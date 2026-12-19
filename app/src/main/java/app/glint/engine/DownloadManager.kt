@@ -5,10 +5,12 @@ import android.content.Intent
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.SystemClock
+import android.util.Log
 import androidx.core.content.ContextCompat
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLException
 import com.yausername.youtubedl_android.YoutubeDLRequest
+import com.yausername.youtubedl_android.YoutubeDLResponse
 import java.io.File
 import java.io.IOException
 import java.util.Locale
@@ -41,6 +43,8 @@ import kotlinx.coroutines.withContext
  * where it stopped. A foreground service keeps the process alive while anything is downloading.
  */
 object DownloadManager {
+    private const val Tag = "GlintDownloads"
+
     /** The end of a long error output is kept; that is where yt-dlp explains what went wrong. */
     private const val MaxErrorDetail = 6000
 
@@ -531,34 +535,35 @@ object DownloadManager {
                 }
         } else try {
             CookieStore.withRunCookies { cookies ->
-                val request =
-                    YoutubeDLRequest(item.url).apply {
-                        // Every option goes in as written: some take two values, which addOption cannot.
-                        addCommands(
-                            DownloadArgs.download(
-                                item = item,
-                                settings = settings,
-                                homeDirectory = dir.absolutePath,
-                                temporaryDirectory = temporaryDirectory.absolutePath,
-                                markerPath = marker.absolutePath,
-                                // The same name on every attempt lets yt-dlp continue its partial files.
-                                outputTemplate = DownloadOutput.template(item.id, item.title.takeIf { item.isClip }),
-                                cookiesPath = cookies,
-                                deviceLanguage = Locale.getDefault().language,
-                            ))
-                    }
-
-                runInterruptible {
-                    YoutubeDL.execute(request, attempt.token) { progress, eta, line ->
-                        // yt-dlp can emit bursts of output; labels need at most four refreshes a second.
-                        if (attempt.progressUpdates.shouldPublish(SystemClock.elapsedRealtime())) {
-                            update(attempt) {
-                                it.copy(
-                                    status = DownloadItem.Status.Downloading,
-                                    progress = if (progress >= 0f) (progress / 100f).coerceIn(0f, 1f) else it.progress,
-                                    etaSeconds = eta,
-                                    speed = SpeedRegex.find(line)?.groupValues?.get(1) ?: it.speed,
-                                )
+                val args =
+                    DownloadArgs.download(
+                        item = item,
+                        settings = settings,
+                        homeDirectory = dir.absolutePath,
+                        temporaryDirectory = temporaryDirectory.absolutePath,
+                        markerPath = marker.absolutePath,
+                        // The same name on every attempt lets yt-dlp continue its partial files.
+                        outputTemplate = DownloadOutput.template(item.id, item.title.takeIf { item.isClip }),
+                        cookiesPath = cookies,
+                        deviceLanguage = Locale.getDefault().language,
+                    )
+                if (item.isClip && item.customArgs == null) {
+                    downloadClip(item, attempt, args, cookies, settings, workDirectory)
+                } else {
+                    // Every option goes in as written: some take two values, which addOption cannot.
+                    val request = YoutubeDLRequest(item.url).apply { addCommands(args) }
+                    runInterruptible {
+                        YoutubeDL.execute(request, attempt.token) { progress, eta, line ->
+                            // yt-dlp can emit bursts of output; labels need at most four refreshes a second.
+                            if (attempt.progressUpdates.shouldPublish(SystemClock.elapsedRealtime())) {
+                                update(attempt) {
+                                    it.copy(
+                                        status = DownloadItem.Status.Downloading,
+                                        progress = if (progress >= 0f) (progress / 100f).coerceIn(0f, 1f) else it.progress,
+                                        etaSeconds = eta,
+                                        speed = SpeedRegex.find(line)?.groupValues?.get(1) ?: it.speed,
+                                    )
+                                }
                             }
                         }
                     }
@@ -661,6 +666,97 @@ object DownloadManager {
             if (uri != null) update(attempt) { it.copy(fileUri = uri.toString()) }
             current(attempt)?.takeIf { it.status == DownloadItem.Status.Completed }?.let {
                 FinishedNotifications.completed(appContext, it)
+            }
+        }
+    }
+
+    /**
+     * Downloads a clip. yt-dlp gives clips to ffmpeg, whose single long request YouTube sends
+     * slowly; through a [ClipRelay] the video arrives at full speed. The video's details are read
+     * first and handed to yt-dlp with its files pointing at the relay. When that cannot be done,
+     * yt-dlp downloads the clip the usual way.
+     */
+    private suspend fun downloadClip(
+        item: DownloadItem,
+        attempt: Attempt,
+        args: List<String>,
+        cookies: String?,
+        settings: GlintSettings,
+        workDirectory: File,
+    ) {
+        val clipSeconds = ((item.sectionEnd ?: 0) - (item.sectionStart ?: 0)).coerceAtLeast(1)
+        if (!ClipRelay.usable(settings)) {
+            runClip(YoutubeDLRequest(item.url).apply { addCommands(args) }, attempt, clipSeconds, relay = null)
+            return
+        }
+        ClipRelay(log = { Log.w(Tag, it) }).use { relay ->
+            val info = clipDetails(item, attempt, cookies, settings)?.let { RelayInfo.rewrite(it, relay::register) }
+            ensureCurrent(attempt)
+            val infoFile = File(workDirectory, "clip-info.json")
+            try {
+                val request =
+                    if (info == null) {
+                        YoutubeDLRequest(item.url).apply { addCommands(args) }
+                    } else {
+                        infoFile.writeText(info)
+                        // The details stand in for the link.
+                        YoutubeDLRequest(emptyList()).apply {
+                            addCommands(listOf("--load-info-json", infoFile.absolutePath) + args)
+                        }
+                    }
+                val response = runClip(request, attempt, clipSeconds, relay.takeIf { info != null })
+                // A file the relay could not finish ends the clip early, and ffmpeg still reports
+                // success. When the details failed, yt-dlp read the link again ("trying with
+                // URL") and downloaded without the relay; that download stands.
+                val failure = relay.failure
+                if (info != null && failure != null && !response.err.contains("trying with URL")) {
+                    throw IOException(failure)
+                }
+            } finally {
+                // It holds the cookies for the video's files.
+                infoFile.delete()
+            }
+        }
+    }
+
+    /** yt-dlp's details for a clip's video, as JSON; null when they cannot be read. */
+    private suspend fun clipDetails(item: DownloadItem, attempt: Attempt, cookies: String?, settings: GlintSettings): String? {
+        val request =
+            YoutubeDLRequest(item.url).apply {
+                addCommands(
+                    listOf("-J", "--no-playlist", "-R", "3", "--socket-timeout", "10") +
+                        DownloadArgs.network(settings, cookies))
+            }
+        return try {
+            runInterruptible { YoutubeDL.execute(request, attempt.token, null) }.out
+        } catch (error: YoutubeDLException) {
+            // The usual download says what is wrong with the link.
+            Log.w(Tag, "Could not read a clip's details (${ErrorKind.of(error.message)})")
+            null
+        }
+    }
+
+    /** Runs yt-dlp for a clip, showing how much of it ffmpeg has written and how fast it arrives. */
+    private suspend fun runClip(
+        request: YoutubeDLRequest,
+        attempt: Attempt,
+        clipSeconds: Int,
+        relay: ClipRelay?,
+    ): YoutubeDLResponse {
+        val meter = ClipMeter(clipSeconds, SystemClock.elapsedRealtime())
+        return runInterruptible {
+            YoutubeDL.execute(request, attempt.token) { _, _, line ->
+                val now = SystemClock.elapsedRealtime()
+                if (meter.read(line, now, relay?.bytesServed) && attempt.progressUpdates.shouldPublish(now)) {
+                    update(attempt) {
+                        it.copy(
+                            status = DownloadItem.Status.Downloading,
+                            progress = meter.fraction ?: it.progress,
+                            speed = meter.speed,
+                            etaSeconds = meter.etaSeconds,
+                        )
+                    }
+                }
             }
         }
     }

@@ -147,6 +147,8 @@ object DownloadArgs {
         if (item.sectionStart != null && item.sectionEnd != null) {
             addAll(listOf("--download-sections", Clips.section(item.sectionStart, item.sectionEnd)))
             if (item.preciseCut) add("--force-keyframes-at-cuts")
+            // yt-dlp downloads clips with ffmpeg; these are its options for the file it writes.
+            addAll(listOf("--downloader-args", "ffmpeg_o:" + Clips.ffmpegOptions(item.preciseCut)))
         }
         if (settings.fasterDownloads) addAll(listOf("-N", GlintSettings.FragmentThreads.toString()))
         if (settings.embedMetadata) add("--embed-metadata")
