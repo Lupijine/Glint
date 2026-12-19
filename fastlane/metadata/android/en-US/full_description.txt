@@ -6,7 +6,7 @@ Glint downloads video and audio from YouTube and thousands of other sites, using
 <li>Every link is read first: a preview, the real qualities with their sizes, and every format yt-dlp finds.</li>
 <li>Video, or audio only as MP3, M4A, OPUS or the original format.</li>
 <li>Playlists and channels: pick the videos you want.</li>
-<li>Trim a clip or choose chapters, as separate files or joined, with optional frame-exact cuts.</li>
+<li>Trim a clip or choose chapters, as separate files or joined, with optional frame-exact cuts. Only that part is downloaded, at full speed.</li>
 <li>Pause, resume and retry. Downloads keep going after you close the app.</li>
 </ul>
 

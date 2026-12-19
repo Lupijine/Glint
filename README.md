@@ -28,7 +28,7 @@
 - When yt-dlp cannot get a link, Glint tries other ways: [gallery-dl](https://github.com/mikf/gallery-dl)
   for pictures, albums and posts (Instagram, X, Pinterest, Reddit, Tumblr, Imgur and more), and for
   Facebook and Instagram videos a hidden browser that uses your sign-in and finds the video as the
-  page plays it.
+  page plays it. From a post of several pictures, pick the ones you want.
 - Share a link from any app and a glass sheet opens over that app. Or tap + and paste a link,
   or type words to search YouTube.
 - Every link is read first: a preview, the real qualities with their file sizes, and every
@@ -36,7 +36,8 @@
 - Video, or audio only as MP3, M4A, OPUS or the original format.
 - Playlists and channels: pick the videos you want; they download into their own folder.
 - Trim a clip or pick chapters, each chapter as its own file or several joined into one, with
-  optional frame-exact cuts.
+  optional frame-exact cuts. Only the part you chose is downloaded, at full speed, even from the
+  middle of a long video.
 - Pause, resume and retry. Downloads continue after the app closes, in an ordered queue with a
   chosen number at once.
 

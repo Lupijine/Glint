@@ -1,4 +1,6 @@
-- When yt-dlp cannot read a link, the download window tries Glint's other ways instead of showing an error: Glint's browser shows the Facebook or Instagram video with its title, picture and quality, and gallery-dl says how many pictures and videos it found
-- gallery-dl can be chosen in the download window for any post, album or profile
-- The browser method no longer joins one video's picture with another video's sound, and gives videos their real title
-- Sound saved by the browser method can be MP3 or Opus
+- Clips of long videos download many times faster, and show their progress
+- Precise cuts re-encode much faster
+- From a post of several pictures, such as on Instagram, pick the ones you want
+- When yt-dlp cannot read a link, the download window tries Glint's browser for Facebook and Instagram videos, or gallery-dl for pictures and posts
+- gallery-dl can be chosen for any post, album or profile
+- Browser downloads keep each video's own sound and title; their audio can be MP3 or Opus
