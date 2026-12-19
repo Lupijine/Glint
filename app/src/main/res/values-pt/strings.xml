@@ -82,6 +82,8 @@
     <string name="found_by_browser">O yt-dlp não conseguiu ler este link, então o navegador do Glint encontrou o vídeo.</string>
     <string name="gallery_failed">O gallery-dl não conseguiu ler este link.</string>
     <string name="gallery_hint">Salva todas as imagens e vídeos da publicação, do álbum ou do perfil.</string>
+    <string name="gallery_pick_hint">Toque nos arquivos para escolher quais baixar.</string>
+    <string name="gallery_item">Arquivo %1$d de %2$d</string>
     <string name="section_downloads">Downloads</string>
     <string name="section_extras">Legendas e extras</string>
     <string name="section_network">Contas e rede</string>

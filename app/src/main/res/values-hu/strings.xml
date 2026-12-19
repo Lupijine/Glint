@@ -82,6 +82,8 @@
     <string name="found_by_browser">A yt-dlp nem tudta beolvasni ezt a linket, ezért a Glint böngészője találta meg a videót.</string>
     <string name="gallery_failed">A gallery-dl nem tudta beolvasni ezt a linket.</string>
     <string name="gallery_hint">A bejegyzés, az album vagy a profil minden képét és videóját menti.</string>
+    <string name="gallery_pick_hint">Koppints a fájlokra, hogy kiválaszd, melyeket töltsd le.</string>
+    <string name="gallery_item">%1$d. fájl / %2$d</string>
     <string name="section_downloads">Letöltések</string>
     <string name="section_extras">Feliratok és extrák</string>
     <string name="section_network">Fiókok és hálózat</string>

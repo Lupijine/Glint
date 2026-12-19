@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp tidak dapat membaca link ini, jadi browser Glint menemukan videonya.</string>
     <string name="gallery_failed">gallery-dl tidak dapat membaca link ini.</string>
     <string name="gallery_hint">Menyimpan setiap gambar dan video dari postingan, album, atau profil.</string>
+    <string name="gallery_pick_hint">Ketuk file untuk memilih mana yang akan diunduh.</string>
+    <string name="gallery_item">File %1$d dari %2$d</string>
     <string name="section_downloads">Unduhan</string>
     <string name="section_extras">Subtitel dan ekstra</string>
     <string name="section_network">Akun dan jaringan</string>

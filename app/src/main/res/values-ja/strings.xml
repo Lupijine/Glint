@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp でこのリンクを読み込めなかったため、Glint のブラウザが動画を見つけました。</string>
     <string name="gallery_failed">gallery-dl でこのリンクを読み込めませんでした。</string>
     <string name="gallery_hint">投稿、アルバム、プロフィールの画像と動画をすべて保存します。</string>
+    <string name="gallery_pick_hint">ファイルをタップして、ダウンロードするものを選びます。</string>
+    <string name="gallery_item">ファイル %1$d / %2$d</string>
     <string name="section_downloads">ダウンロード</string>
     <string name="section_extras">字幕とその他</string>
     <string name="section_network">アカウントとネットワーク</string>

@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp 無法讀取這個連結，因此由 Glint 的瀏覽器找到了影片。</string>
     <string name="gallery_failed">gallery-dl 無法讀取這個連結。</string>
     <string name="gallery_hint">儲存貼文、相簿或個人檔案中的所有圖片和影片。</string>
+    <string name="gallery_pick_hint">輕觸檔案，選擇要下載哪些。</string>
+    <string name="gallery_item">第 %1$d 個檔案，共 %2$d 個</string>
     <string name="section_downloads">下載</string>
     <string name="section_extras">字幕與附加內容</string>
     <string name="section_network">帳戶與網路</string>

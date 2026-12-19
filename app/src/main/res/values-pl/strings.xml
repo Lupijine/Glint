@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp nie mógł odczytać tego linku, więc film znalazła przeglądarka Glint.</string>
     <string name="gallery_failed">gallery-dl nie mógł odczytać tego linku.</string>
     <string name="gallery_hint">Zapisuje wszystkie zdjęcia i filmy z posta, albumu lub profilu.</string>
+    <string name="gallery_pick_hint">Stuknij pliki, aby wybrać, które pobrać.</string>
+    <string name="gallery_item">Plik %1$d z %2$d</string>
     <string name="section_downloads">Pobieranie</string>
     <string name="section_extras">Napisy i dodatki</string>
     <string name="section_network">Konta i sieć</string>

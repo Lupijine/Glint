@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp kon deze link niet lezen, dus de browser van Glint heeft de video gevonden.</string>
     <string name="gallery_failed">gallery-dl kon deze link niet lezen.</string>
     <string name="gallery_hint">Slaat elke afbeelding en video van het bericht, album of profiel op.</string>
+    <string name="gallery_pick_hint">Tik op bestanden om te kiezen welke je downloadt.</string>
+    <string name="gallery_item">Bestand %1$d van %2$d</string>
     <string name="section_downloads">Downloads</string>
     <string name="section_extras">Ondertitels en extra’s</string>
     <string name="section_network">Accounts en netwerk</string>

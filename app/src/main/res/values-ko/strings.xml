@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp가 이 링크를 읽지 못해 Glint 브라우저가 동영상을 찾았습니다.</string>
     <string name="gallery_failed">gallery-dl이 이 링크를 읽을 수 없습니다.</string>
     <string name="gallery_hint">게시물, 앨범 또는 프로필의 모든 사진과 동영상을 저장합니다.</string>
+    <string name="gallery_pick_hint">파일을 탭하여 다운로드할 항목을 고르세요.</string>
+    <string name="gallery_item">파일 %1$d/%2$d</string>
     <string name="section_downloads">다운로드</string>
     <string name="section_extras">자막 및 부가 기능</string>
     <string name="section_network">계정 및 네트워크</string>

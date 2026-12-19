@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp kunde inte läsa länken, så Glints webbläsare hittade videon.</string>
     <string name="gallery_failed">gallery-dl kunde inte läsa länken.</string>
     <string name="gallery_hint">Sparar alla bilder och videor i inlägget, albumet eller profilen.</string>
+    <string name="gallery_pick_hint">Tryck på filer för att välja vilka som ska laddas ned.</string>
+    <string name="gallery_item">Fil %1$d av %2$d</string>
     <string name="section_downloads">Nedladdningar</string>
     <string name="section_extras">Undertexter och extra</string>
     <string name="section_network">Konton och nätverk</string>

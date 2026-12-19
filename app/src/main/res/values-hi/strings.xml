@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp यह लिंक नहीं पढ़ सका, इसलिए Glint के ब्राउज़र ने वीडियो ढूँढा।</string>
     <string name="gallery_failed">gallery-dl यह लिंक नहीं पढ़ सका।</string>
     <string name="gallery_hint">पोस्ट, एल्बम या प्रोफ़ाइल की हर तस्वीर और वीडियो सहेजता है।</string>
+    <string name="gallery_pick_hint">कौन-सी फ़ाइलें डाउनलोड करनी हैं, यह चुनने के लिए उन पर टैप करें।</string>
+    <string name="gallery_item">फ़ाइल %1$d / %2$d</string>
     <string name="section_downloads">डाउनलोड</string>
     <string name="section_extras">सबटाइटल और अतिरिक्त</string>
     <string name="section_network">खाते और नेटवर्क</string>

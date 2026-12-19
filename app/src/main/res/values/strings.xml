@@ -100,6 +100,8 @@
     <string name="found_by_browser">yt-dlp could not read this link, so Glint\'s browser found the video.</string>
     <string name="gallery_failed">gallery-dl could not read this link.</string>
     <string name="gallery_hint">Saves every picture and video in the post, album or profile.</string>
+    <string name="gallery_pick_hint">Tap files to pick which ones to download.</string>
+    <string name="gallery_item">File %1$d of %2$d</string>
     <plurals name="gallery_found">
         <item quantity="one">gallery-dl found %s file</item>
         <item quantity="other">gallery-dl found %s files</item>

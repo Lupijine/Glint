@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -48,15 +49,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -74,7 +79,9 @@ import app.glint.engine.BrowserQuality
 import app.glint.engine.CookieStore
 import app.glint.engine.Fallbacks
 import app.glint.engine.GalleryDl
+import app.glint.engine.GalleryEntry
 import app.glint.engine.GalleryListing
+import app.glint.engine.GalleryPick
 import app.glint.engine.MediaPlan
 import app.glint.engine.Tool
 import app.glint.engine.Chapter
@@ -103,6 +110,7 @@ import app.glint.ui.icons.GlintIcons
 import app.glint.ui.theme.glassSurface
 import app.glint.ui.theme.LocalGlassEffectsEnabled
 import app.glint.ui.theme.liquidGlass
+import coil.compose.AsyncImage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
@@ -183,6 +191,10 @@ internal fun NewDownloadSheet(
     // What the other ways found: the hidden browser and gallery-dl.
     var browserState by remember { mutableStateOf<WayState<BrowserCapture.Capture>>(WayState.Idle) }
     var galleryState by remember { mutableStateOf<WayState<GalleryListing>>(WayState.Idle) }
+    // The files of a post picked for gallery-dl, by their place in it from 1; null takes them all.
+    var galleryPicked by rememberSaveable { mutableStateOf<List<Int>?>(null) }
+    // The link those picks belong to, so a new link starts with every file again.
+    var galleryPickedFor by rememberSaveable { mutableStateOf<String?>(null) }
     // Words typed instead of a link, once the user asks to search for them.
     var searchQuery by rememberSaveable { mutableStateOf<String?>(null) }
     var trimOn by rememberSaveable { mutableStateOf(false) }
@@ -328,6 +340,21 @@ internal fun NewDownloadSheet(
     val browserFound =
         if (readFailed && (kind == SheetKind.Video || kind == SheetKind.Audio)) browserState.foundFor(link) else null
     val listing = galleryState.foundFor(link)
+    // A single post lists its files, so some can be picked. An Instagram link to one picture of a
+    // post ("?img_index=3") starts with that picture alone.
+    val postFiles = listing?.entries.orEmpty()
+    LaunchedEffect(listing, link) {
+        if (listing == null || link == null || galleryPickedFor == link) return@LaunchedEffect
+        galleryPickedFor = link
+        galleryPicked = GalleryPick.instagramIndex(link)?.takeIf { it <= listing.entries.size }?.let { listOf(it) }
+    }
+    val pickedFiles: Set<Int> = galleryPicked?.toSet() ?: postFiles.mapTo(HashSet()) { it.position }
+    fun togglePicked(position: Int) {
+        val all = postFiles.map { it.position }
+        val current = galleryPicked ?: all
+        val next = if (position in current) current - position else current + position
+        galleryPicked = if (next.toSet() == all.toSet()) null else next.sorted()
+    }
     // A playlist can list a video more than once; it is downloaded once.
     val downloadable =
         playlist?.entries?.filter { !it.isPlaylist && it.url !in excluded }?.distinctBy { it.url }.orEmpty()
@@ -342,10 +369,15 @@ internal fun NewDownloadSheet(
                     DownloadRequest(
                         url = target,
                         type = MediaType.Video,
-                        formatSelector = "",
+                        // The picked files, as gallery-dl's --range; blank for all of them.
+                        formatSelector =
+                            if (postFiles.isEmpty()) "" else GalleryPick.range(pickedFiles, postFiles.size).orEmpty(),
                         formatLabel = "gallery-dl",
                         title = listing?.title ?: video?.title ?: playlist?.title.orEmpty(),
-                        thumbnail = listing?.thumbnail ?: video?.thumbnail,
+                        // The first picked file shows on the download, not always the post's first.
+                        thumbnail =
+                            postFiles.firstOrNull { it.position in pickedFiles }?.thumbnail
+                                ?: listing?.thumbnail ?: video?.thumbnail,
                         source = listing?.site ?: probe?.source?.takeIf { it.isNotBlank() } ?: Fallbacks.siteName(target),
                         tool = Tool.GalleryDl,
                     ))
@@ -707,12 +739,14 @@ internal fun NewDownloadSheet(
                                     hint = null,
                                 )
                         }
-                        Text(
-                            text = stringResource(R.string.gallery_hint),
-                            modifier = Modifier.padding(start = 4.dp),
-                            color = SecondaryText,
-                            fontSize = 12.sp,
-                        )
+                        if (postFiles.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.gallery_hint),
+                                modifier = Modifier.padding(start = 4.dp),
+                                color = SecondaryText,
+                                fontSize = 12.sp,
+                            )
+                        }
                     } else if (kind == SheetKind.Command && command != null) {
                         FieldLabel(stringResource(R.string.type_command))
                         ChoiceRow(
@@ -784,6 +818,26 @@ internal fun NewDownloadSheet(
                             onSelect = { audioFormat = it },
                         )
                     }
+                }
+            }
+
+            if (kind == SheetKind.Gallery && postFiles.isNotEmpty()) {
+                item(key = "gallery picked") {
+                    PostFilesHeader(
+                        picked = pickedFiles.size,
+                        total = postFiles.size,
+                        onSelectAll = { galleryPicked = null },
+                        onSelectNone = { galleryPicked = emptyList() },
+                        modifier = Modifier.padding(top = 14.dp),
+                    )
+                }
+                itemsIndexed(postFiles.chunked(PostFileColumns), key = { index, _ -> "gallery row $index" }) { _, row ->
+                    PostFilesRow(
+                        files = row,
+                        total = postFiles.size,
+                        picked = pickedFiles,
+                        onToggle = ::togglePicked,
+                    )
                 }
             }
 
@@ -896,6 +950,8 @@ internal fun NewDownloadSheet(
                     }
                 val label =
                     when {
+                        kind == SheetKind.Gallery && postFiles.isNotEmpty() ->
+                            pluralStringResource(R.plurals.download_files, pickedFiles.size, pickedFiles.size.toString())
                         kind == SheetKind.Gallery && listing != null ->
                             pluralStringResource(R.plurals.download_files, listing.files, galleryCount(listing))
                         kind == SheetKind.Gallery -> stringResource(R.string.download)
@@ -913,7 +969,8 @@ internal fun NewDownloadSheet(
                     }
                 val canDownload =
                     url.isNotBlank() &&
-                        (kind == SheetKind.Command || kind == SheetKind.Gallery || playlist == null || downloadable.isNotEmpty())
+                        (kind == SheetKind.Command || kind == SheetKind.Gallery || playlist == null || downloadable.isNotEmpty()) &&
+                        !(kind == SheetKind.Gallery && postFiles.isNotEmpty() && pickedFiles.isEmpty())
                 DownloadButton(
                     label = label,
                     enabled = canDownload,
@@ -1094,6 +1151,115 @@ private fun GalleryPreview(listing: GalleryListing, site: String, modifier: Modi
         note = pluralStringResource(R.plurals.gallery_found, listing.files, galleryCount(listing)),
         modifier = modifier,
     )
+}
+
+/** Tiles in a row of a post's files. */
+private const val PostFileColumns = 4
+
+/** How many of a post's files are picked, with buttons to pick all or none. */
+@Composable
+private fun PostFilesHeader(
+    picked: Int,
+    total: Int,
+    onSelectAll: () -> Unit,
+    onSelectNone: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.playlist_selected, picked, total),
+                modifier = Modifier.weight(1f).padding(start = 4.dp),
+                color = Color.White,
+                fontSize = 13.5.sp,
+                fontWeight = FontWeight.Medium,
+            )
+            if (picked < total) {
+                GlassPill(text = stringResource(R.string.select_all), onClick = onSelectAll)
+            } else {
+                GlassPill(text = stringResource(R.string.select_none), onClick = onSelectNone)
+            }
+        }
+        Text(
+            text = stringResource(R.string.gallery_pick_hint),
+            modifier = Modifier.padding(start = 4.dp),
+            color = SecondaryText,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+        )
+    }
+}
+
+/** One row of a post's files, each a tile that is tapped to pick it or leave it out. */
+@Composable
+private fun PostFilesRow(files: List<GalleryEntry>, total: Int, picked: Set<Int>, onToggle: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        files.forEach { file ->
+            PostFileTile(
+                file = file,
+                total = total,
+                picked = file.position in picked,
+                onToggle = { onToggle(file.position) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+        // A short last row keeps its tiles the size of the others.
+        repeat(PostFileColumns - files.size) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
+@Composable
+private fun PostFileTile(file: GalleryEntry, total: Int, picked: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(14.dp)
+    val accent = MaterialTheme.colorScheme.primary
+    val rim by animateColorAsState(if (picked) accent else Color.White.copy(alpha = 0.10f), label = "tile rim")
+    val description = stringResource(R.string.gallery_item, file.position, total)
+    Box(
+        modifier =
+            modifier
+                .aspectRatio(1f)
+                .clip(shape)
+                .background(Color.White.copy(alpha = 0.045f))
+                .border(if (picked) 2.dp else 0.75.dp, rim, shape)
+                .toggleable(value = picked, role = Role.Checkbox, onValueChange = { onToggle() })
+                .semantics { contentDescription = description },
+    ) {
+        if (file.thumbnail != null) {
+            AsyncImage(
+                model = file.thumbnail,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize().alpha(if (picked) 1f else 0.4f),
+            )
+        } else {
+            Icon(
+                if (file.video) GlintIcons.Video else GlintIcons.Library,
+                contentDescription = null,
+                tint = SecondaryText.copy(alpha = 0.65f),
+                modifier = Modifier.size(22.dp).align(Alignment.Center),
+            )
+        }
+        // Its place in the post, as the site shows it.
+        Row(
+            modifier =
+                Modifier.align(Alignment.BottomStart)
+                    .padding(5.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.55f))
+                    .padding(horizontal = 6.dp, vertical = 1.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (file.video && file.thumbnail != null) {
+                Icon(GlintIcons.Video, contentDescription = null, tint = Color.White, modifier = Modifier.size(11.dp))
+                Spacer(Modifier.width(3.dp))
+            }
+            Text(text = "${file.position}", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+        }
+        Box(modifier = Modifier.align(Alignment.TopEnd).padding(5.dp)) { CheckCircle(checked = picked) }
+    }
 }
 
 @Composable

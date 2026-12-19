@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp bu bağlantıyı okuyamadı, bu yüzden videoyu Glint\'in tarayıcısı buldu.</string>
     <string name="gallery_failed">gallery-dl bu bağlantıyı okuyamadı.</string>
     <string name="gallery_hint">Gönderideki, albümdeki veya profildeki tüm resimleri ve videoları kaydeder.</string>
+    <string name="gallery_pick_hint">Hangilerinin indirileceğini seçmek için dosyalara dokunun.</string>
+    <string name="gallery_item">Dosya %1$d / %2$d</string>
     <string name="section_downloads">İndirilenler</string>
     <string name="section_extras">Altyazılar ve ekstralar</string>
     <string name="section_network">Hesaplar ve ağ</string>

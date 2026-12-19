@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp อ่านลิงก์นี้ไม่ได้ เบราว์เซอร์ของ Glint จึงค้นหาวิดีโอให้</string>
     <string name="gallery_failed">gallery-dl อ่านลิงก์นี้ไม่ได้</string>
     <string name="gallery_hint">บันทึกรูปภาพและวิดีโอทั้งหมดในโพสต์ อัลบั้ม หรือโปรไฟล์</string>
+    <string name="gallery_pick_hint">แตะไฟล์เพื่อเลือกว่าจะดาวน์โหลดไฟล์ใด</string>
+    <string name="gallery_item">ไฟล์ %1$d จาก %2$d</string>
     <string name="section_downloads">ดาวน์โหลด</string>
     <string name="section_extras">คำบรรยายและส่วนเสริม</string>
     <string name="section_network">บัญชีและเครือข่าย</string>

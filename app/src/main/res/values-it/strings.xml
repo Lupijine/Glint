@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp non è riuscito a leggere questo link, quindi il browser di Glint ha trovato il video.</string>
     <string name="gallery_failed">gallery-dl non è riuscito a leggere questo link.</string>
     <string name="gallery_hint">Salva tutte le immagini e i video del post, dell’album o del profilo.</string>
+    <string name="gallery_pick_hint">Tocca i file per scegliere quali scaricare.</string>
+    <string name="gallery_item">File %1$d di %2$d</string>
     <string name="section_downloads">Download</string>
     <string name="section_extras">Sottotitoli ed extra</string>
     <string name="section_network">Account e rete</string>

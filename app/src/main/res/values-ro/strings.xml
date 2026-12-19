@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp nu a putut citi acest link, așa că browserul Glint a găsit videoclipul.</string>
     <string name="gallery_failed">gallery-dl nu a putut citi acest link.</string>
     <string name="gallery_hint">Salvează toate imaginile și videoclipurile din postare, album sau profil.</string>
+    <string name="gallery_pick_hint">Atinge fișierele pentru a alege pe care să le descarci.</string>
+    <string name="gallery_item">Fișierul %1$d din %2$d</string>
     <string name="section_downloads">Descărcări</string>
     <string name="section_extras">Subtitrări și extra</string>
     <string name="section_network">Conturi și rețea</string>

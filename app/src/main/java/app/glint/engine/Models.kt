@@ -26,7 +26,10 @@ enum class Tool {
     /** yt-dlp; when it cannot read a link, Glint's other ways are tried after it. */
     YtDlp,
 
-    /** gallery-dl: every picture and video of a post, album or profile. */
+    /**
+     * gallery-dl: every picture and video of a post, album or profile. The format selector then
+     * holds the files picked from a post, as gallery-dl's --range ("2,4-5"); blank for all.
+     */
     GalleryDl,
 
     /**

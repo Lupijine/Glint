@@ -94,7 +94,8 @@ internal object Fallbacks {
         onProgress: (Float?) -> Unit,
     ): Found =
         when (item.tool) {
-            Tool.GalleryDl -> viaGallery(item, directory, cookies, settings, onProgress, explain = true)
+            // The format selector holds the files picked in the download window, if any.
+            Tool.GalleryDl -> viaGallery(item, directory, cookies, settings, onProgress, explain = true, range = item.formatSelector)
             Tool.Browser -> viaBrowser(context, item, directory, workDirectory, onProgress)
             Tool.YtDlp -> null
         } ?: throw Failed("Glint's browser found no video on this page")
@@ -140,9 +141,10 @@ internal object Fallbacks {
         settings: GlintSettings,
         onProgress: (Float?) -> Unit,
         explain: Boolean = false,
+        range: String = "",
     ): Found? {
         onProgress(null)
-        val outcome = GalleryDl.download(item.url, directory, cookies, settings) { onProgress(null) }
+        val outcome = GalleryDl.download(item.url, directory, cookies, settings, range) { onProgress(null) }
         val inside = directory.canonicalFile
         val files = outcome.files.map { it.canonicalFile }.filter { it.isFile && it.parentFile == inside }
         if (files.isNotEmpty()) return Found(files, title = null, thumbnail = null)

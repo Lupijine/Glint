@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp לא הצליח לקרוא את הקישור הזה, לכן הדפדפן של Glint מצא את הסרטון.</string>
     <string name="gallery_failed">gallery-dl לא הצליח לקרוא את הקישור הזה.</string>
     <string name="gallery_hint">שומר כל תמונה וסרטון מהפוסט, מהאלבום או מהפרופיל.</string>
+    <string name="gallery_pick_hint">מקישים על קבצים כדי לבחור אילו להוריד.</string>
+    <string name="gallery_item">קובץ %1$d מתוך %2$d</string>
     <string name="section_downloads">הורדות</string>
     <string name="section_extras">כתוביות ותוספות</string>
     <string name="section_network">חשבונות ורשת</string>

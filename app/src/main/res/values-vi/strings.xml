@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp không đọc được liên kết này, nên trình duyệt của Glint đã tìm thấy video.</string>
     <string name="gallery_failed">gallery-dl không đọc được liên kết này.</string>
     <string name="gallery_hint">Lưu mọi ảnh và video trong bài đăng, album hoặc hồ sơ.</string>
+    <string name="gallery_pick_hint">Chạm vào tệp để chọn những tệp cần tải.</string>
+    <string name="gallery_item">Tệp %1$d/%2$d</string>
     <string name="section_downloads">Tải xuống</string>
     <string name="section_extras">Phụ đề và tiện ích</string>
     <string name="section_network">Tài khoản và mạng</string>

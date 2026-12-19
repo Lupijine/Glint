@@ -114,6 +114,8 @@
     <string name="found_by_browser">تعذّر على yt-dlp قراءة هذا الرابط، فوجد متصفح Glint الفيديو.</string>
     <string name="gallery_failed">تعذّر على gallery-dl قراءة هذا الرابط.</string>
     <string name="gallery_hint">يحفظ كل الصور والفيديوهات في المنشور أو الألبوم أو الملف الشخصي.</string>
+    <string name="gallery_pick_hint">اضغط على الملفات لتختار ما تريد تنزيله منها.</string>
+    <string name="gallery_item">الملف %1$d من %2$d</string>
     <plurals name="gallery_found">
         <item quantity="zero">وجد gallery-dl %s ملف</item>
         <item quantity="one">وجد gallery-dl ملفًا واحدًا</item>

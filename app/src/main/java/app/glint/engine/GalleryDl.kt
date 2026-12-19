@@ -42,14 +42,16 @@ object GalleryDl {
     class Outcome(val files: List<File>, val exitCode: Int, val errors: String)
 
     /**
-     * Saves everything at [url] into [directory]. [onFile] is called with the number of files
-     * saved so far. Cancelling the coroutine stops gallery-dl.
+     * Saves everything at [url] into [directory], or only the files at the positions in [range]
+     * (gallery-dl's --range, such as "2,5-7"; blank for all). [onFile] is called with the number
+     * of files saved so far. Cancelling the coroutine stops gallery-dl.
      */
     suspend fun download(
         url: String,
         directory: File,
         cookies: String?,
         settings: GlintSettings,
+        range: String = "",
         onFile: (Int) -> Unit,
     ): Outcome {
         install()
@@ -58,7 +60,7 @@ object GalleryDl {
         val command = buildList {
             add(NativeTools.python(appContext).absolutePath)
             add(File(home, "launcher.py").absolutePath)
-            addAll(GalleryDlOutput.arguments(directory, cookies, settings, NativeTools.ffmpeg(appContext)))
+            addAll(GalleryDlOutput.arguments(directory, cookies, settings, NativeTools.ffmpeg(appContext), range))
             add(target)
         }
         val files = mutableListOf<File>()
@@ -214,10 +216,12 @@ internal object GalleryDlOutput {
     const val NeedsSignIn = 16
     const val Unsupported = 64
 
-    fun arguments(directory: File, cookies: String?, settings: GlintSettings, ffmpeg: File): List<String> = buildList {
+    fun arguments(directory: File, cookies: String?, settings: GlintSettings, ffmpeg: File, range: String = ""): List<String> = buildList {
         // Only Glint's choices: no configuration file from anywhere else.
         add("--config-ignore")
         addAll(listOf("-D", directory.absolutePath))
+        // The files picked in the download window, by their place in the post.
+        if (GalleryPick.isRange(range)) addAll(listOf("--range", range))
         // One saved file per line ("# " before files that were already there).
         addAll(listOf("-o", "output.mode=pipe"))
         // Names that every storage accepts, memory cards included.
@@ -273,26 +277,38 @@ internal object GalleryDlOutput {
         var user: String? = null
         var thumbnail: String? = null
         var site: String? = null
+        // Posts and links to other posts: files can be picked one by one only within one post.
+        var directories = 0
+        var queued = 0
+        val entries = mutableListOf<GalleryEntry>()
         for (i in 0 until messages.length()) {
             val message = messages.optJSONArray(i) ?: continue
             val details = message.optJSONObject(message.length() - 1) ?: JSONObject()
             when (message.optInt(0)) {
                 -1 -> problem = listOf(details.optString("error"), details.optString("message").trim())
                     .filter { it.isNotEmpty() }.joinToString(": ")
-                2 -> Unit
+                2 -> directories++
                 3, 6 -> {
                     files++
                     val address = message.optString(1)
                     val extension = details.optString("extension").lowercase().ifEmpty {
                         address.substringBefore('?').substringAfterLast('.', "").lowercase()
                     }
+                    val video = address.startsWith("ytdl:") || extension in VideoExtensions
+                    val picture = !video && DownloadOutput.isPicture("x.$extension")
                     when {
-                        message.optInt(0) == 6 -> Unit
-                        address.startsWith("ytdl:") || extension in VideoExtensions -> videos++
-                        DownloadOutput.isPicture("x.$extension") -> {
+                        message.optInt(0) == 6 -> queued++
+                        video -> videos++
+                        picture -> {
                             pictures++
                             if (thumbnail == null && address.startsWith("https://")) thumbnail = address
                         }
+                    }
+                    if (message.optInt(0) == 3) {
+                        val preview =
+                            PictureKeys.firstNotNullOfOrNull { key -> details.optString(key).takeIf { it.startsWith("https://") } }
+                                ?: address.takeIf { picture && it.startsWith("https://") }
+                        entries += GalleryEntry(position = entries.size + 1, thumbnail = preview, video = video, picture = picture)
                     }
                 }
                 else -> continue
@@ -305,6 +321,9 @@ internal object GalleryDlOutput {
             }
         }
         if (files == 0) throw Fallbacks.Failed(problem ?: failure(errors, exitCode))
+        // gallery-dl counts files again in every post it follows a link to, so its --range picks
+        // the same files only for one post read whole.
+        val pickable = files <= limit && directories <= 1 && queued == 0 && entries.size == files && files >= 2
         return GalleryListing(
             files = minOf(files, limit),
             pictures = pictures,
@@ -313,6 +332,7 @@ internal object GalleryDlOutput {
             title = title ?: user,
             thumbnail = thumbnail,
             site = site?.replaceFirstChar { it.uppercase() },
+            entries = if (pickable) entries else emptyList(),
         )
     }
 
@@ -347,7 +367,10 @@ internal object GalleryDlOutput {
     }
 }
 
-/** What gallery-dl found at a link; [more] when it holds more than the [files] counted. */
+/**
+ * What gallery-dl found at a link; [more] when it holds more than the [files] counted. [entries]
+ * lists the files of a single post, in order, so some can be picked; it is empty otherwise.
+ */
 class GalleryListing(
     val files: Int,
     val pictures: Int,
@@ -356,7 +379,48 @@ class GalleryListing(
     val title: String?,
     val thumbnail: String?,
     val site: String?,
+    val entries: List<GalleryEntry> = emptyList(),
 )
+
+/** One file of a post: its [position] (from 1, as gallery-dl's --range counts) and a picture of it. */
+data class GalleryEntry(val position: Int, val thumbnail: String?, val video: Boolean, val picture: Boolean)
+
+/** Picking some of a post's files to download with gallery-dl. */
+object GalleryPick {
+    private val RangePattern = Regex("""^\d+(-\d+)?(,\d+(-\d+)?)*$""")
+    private val ImageIndex = Regex("""[?&]img_index=(\d+)""")
+
+    /** True for a --range value Glint writes, such as "2" or "1-3,5". */
+    fun isRange(text: String): Boolean = RangePattern.matches(text)
+
+    /**
+     * The --range value for the files at [chosen] positions of a post of [total] files, with runs
+     * written short ("1-3,5"); blank when every file is chosen, which needs no range, and null
+     * when none is.
+     */
+    fun range(chosen: Collection<Int>, total: Int): String? {
+        val sorted = chosen.filter { it in 1..total }.distinct().sorted()
+        if (sorted.isEmpty()) return null
+        if (sorted.size == total) return ""
+        val runs = mutableListOf<IntRange>()
+        for (position in sorted) {
+            val last = runs.lastOrNull()
+            if (last != null && last.last + 1 == position) runs[runs.size - 1] = last.first..position
+            else runs += position..position
+        }
+        return runs.joinToString(",") { if (it.first == it.last) "${it.first}" else "${it.first}-${it.last}" }
+    }
+
+    /**
+     * The picture an Instagram link points to inside a post of several, from 1: Instagram's
+     * website adds "?img_index=3" while one scrolls through a post's pictures.
+     */
+    fun instagramIndex(url: String): Int? {
+        val host = Fallbacks.hostOf(url) ?: return null
+        if (host != "instagram.com" && !host.endsWith(".instagram.com")) return null
+        return ImageIndex.find(url)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it >= 1 }
+    }
+}
 
 /** The newest gallery-dl on PyPI. */
 internal class GalleryDlRelease(val version: String, val wheelUrl: String, val sha256: String) {

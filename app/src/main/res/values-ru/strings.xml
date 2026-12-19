@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp не смог прочитать эту ссылку, поэтому видео нашёл браузер Glint.</string>
     <string name="gallery_failed">gallery-dl не смог прочитать эту ссылку.</string>
     <string name="gallery_hint">Сохраняет все изображения и видео из публикации, альбома или профиля.</string>
+    <string name="gallery_pick_hint">Нажимайте на файлы, чтобы выбрать, какие скачать.</string>
+    <string name="gallery_item">Файл %1$d из %2$d</string>
     <string name="section_downloads">Загрузки</string>
     <string name="section_extras">Субтитры и дополнения</string>
     <string name="section_network">Аккаунты и сеть</string>

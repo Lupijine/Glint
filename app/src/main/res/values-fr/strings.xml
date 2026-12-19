@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp n’a pas pu lire ce lien, le navigateur de Glint a donc trouvé la vidéo.</string>
     <string name="gallery_failed">gallery-dl n’a pas pu lire ce lien.</string>
     <string name="gallery_hint">Enregistre toutes les images et vidéos de la publication, de l’album ou du profil.</string>
+    <string name="gallery_pick_hint">Touchez des fichiers pour choisir ceux à télécharger.</string>
+    <string name="gallery_item">Fichier %1$d sur %2$d</string>
     <string name="section_downloads">Téléchargements</string>
     <string name="section_extras">Sous-titres et extras</string>
     <string name="section_network">Comptes et réseau</string>

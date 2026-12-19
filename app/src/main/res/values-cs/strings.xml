@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp nedokázal tento odkaz přečíst, proto video našel prohlížeč Glint.</string>
     <string name="gallery_failed">gallery-dl nedokázal tento odkaz přečíst.</string>
     <string name="gallery_hint">Uloží všechny obrázky a videa z příspěvku, alba nebo profilu.</string>
+    <string name="gallery_pick_hint">Klepnutím na soubory vyberte, které stáhnout.</string>
+    <string name="gallery_item">Soubor %1$d z %2$d</string>
     <string name="section_downloads">Stahování</string>
     <string name="section_extras">Titulky a doplňky</string>
     <string name="section_network">Účty a síť</string>

@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp tidak dapat membaca pautan ini, jadi pelayar Glint menemui video itu.</string>
     <string name="gallery_failed">gallery-dl tidak dapat membaca pautan ini.</string>
     <string name="gallery_hint">Menyimpan setiap gambar dan video daripada siaran, album atau profil.</string>
+    <string name="gallery_pick_hint">Ketik fail untuk memilih yang hendak dimuat turun.</string>
+    <string name="gallery_item">Fail %1$d daripada %2$d</string>
     <string name="section_downloads">Muat turun</string>
     <string name="section_extras">Sari kata dan tambahan</string>
     <string name="section_network">Akaun dan rangkaian</string>

@@ -82,6 +82,8 @@
     <string name="found_by_browser">yt-dlp نتوانست این پیوند را بخواند، برای همین مرورگر Glint ویدیو را پیدا کرد.</string>
     <string name="gallery_failed">gallery-dl نتوانست این پیوند را بخواند.</string>
     <string name="gallery_hint">همهٔ تصویرها و ویدیوهای پست، آلبوم یا نمایه را ذخیره می‌کند.</string>
+    <string name="gallery_pick_hint">روی فایل‌ها ضربه بزنید تا انتخاب کنید کدام‌ها دانلود شوند.</string>
+    <string name="gallery_item">فایل %1$d از %2$d</string>
     <string name="section_downloads">دانلودها</string>
     <string name="section_extras">زیرنویس و امکانات بیشتر</string>
     <string name="section_network">حساب‌ها و شبکه</string>
